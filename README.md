@@ -1,7 +1,7 @@
 <!-- profile README for github.com/zombozo12 -->
 
 ```console
-wiguna@github:~$ whoami
+zombozo12@github:~$ whoami
 ```
 
 ```go
@@ -27,7 +27,7 @@ func main() {
 ```
 
 ```console
-wiguna@github:~$ cat stack.txt
+zombozo12@github:~$ cat stack.txt
 ```
 
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
@@ -43,7 +43,7 @@ wiguna@github:~$ cat stack.txt
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 
 ```console
-wiguna@github:~$ ./stats --theme=dark
+zombozo12@github:~$ ./stats --theme=dark
 ```
 
 <p>
@@ -54,5 +54,5 @@ wiguna@github:~$ ./stats --theme=dark
 <img src="https://streak-stats.demolab.com/?user=zombozo12&theme=tokyonight&hide_border=true" alt="GitHub streak" />
 
 ```console
-wiguna@github:~$ echo "thanks for stopping by 👋" && exit
+zombozo12@github:~$ echo "thanks for stopping by 👋" && exit
 ```
