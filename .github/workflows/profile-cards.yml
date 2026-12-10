@@ -1,4 +1,4 @@
-name: Profile cards
+name: Profile neofetch
 
 on:
   schedule:
@@ -9,16 +9,10 @@ permissions:
   contents: write
 
 jobs:
-  cards:
+  neofetch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: vn7n24fzkq/github-profile-summary-cards@v0.13.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          USERNAME: ${{ github.repository_owner }}
-
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod

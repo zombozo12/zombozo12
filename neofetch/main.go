@@ -1,17 +1,15 @@
 // Command neofetch writes a neofetch-style block into the profile README:
 // an ASCII rendering of my logo on the left and live GitHub numbers on the
-// right, as plain text between the neofetch:start/end markers.
+// right, as plain text between the neofetch:start/end markers. The block is
+// fenced as scala so GitHub's highlighter colours it.
 //
 //	GITHUB_TOKEN=... go run ./neofetch -user zombozo12 -readme README.md
 package main
 
 import (
-	"bytes"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
-	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -21,31 +19,11 @@ import (
 const (
 	startMarker = "<!-- neofetch:start -->"
 	endMarker   = "<!-- neofetch:end -->"
-	gap         = 3  // spaces between the logo and the info column
-	rowLen      = 56 // width of every info row
-	pipeAt      = 33 // column of the "|" in two-column stat rows
+	fence       = "scala" // picked for how GitHub colours it, not for meaning
+	gap         = 3       // spaces between the logo and the info column
+	rowLen      = 56      // width of every info row
+	pipeAt      = 30      // column of the "|" in two-column stat rows
 )
-
-// row lays out ". Key: ...... value" so every value ends at rowLen.
-func row(key, val string) string {
-	return ". " + key + ":" + dots(rowLen-2-len(key)-1-width(val)) + val
-}
-
-// split lays out two key/value pairs on one row, with "|" at pipeAt.
-func split(lk, lv, rk, rv string) string {
-	left := ". " + lk + ":" + dots(pipeAt-1-2-len(lk)-1-width(lv)) + lv + " "
-	return left + "| " + rk + ":" + dots(rowLen-pipeAt-2-len(rk)-1-width(rv)) + rv
-}
-
-// section draws a heading followed by a dashed rule out to rowLen.
-func section(title string) string {
-	return title + " " + strings.Repeat("-", max(3, rowLen-width(title)-1))
-}
-
-// dots fills n columns as " ..... " (always at least one dot).
-func dots(n int) string { return " " + strings.Repeat(".", max(1, n-2)) + " " }
-
-func width(s string) int { return utf8.RuneCountInString(s) }
 
 // logo is the outline of my logo (Logo.svg, 200x200 viewBox). Every segment
 // in the original path is straight, so the polygon is exact.
@@ -66,15 +44,15 @@ func main() {
 	if token == "" {
 		log.Fatal("GITHUB_TOKEN is not set")
 	}
+	gh := client{token: token}
 
-	s, err := fetchStats(*user, token)
+	s, err := gh.fetchStats(*user)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	title := *user + "@github"
 	info := []string{
-		section(title),
+		section(*user + "@github"),
 		row("OS", "GitHub · Linux"),
 		row("Uptime", uptime(s.created, time.Now().UTC())),
 		row("Host", "Wiguna R"),
@@ -91,24 +69,50 @@ func main() {
 		row("GitHub", "github.com/"+*user),
 		".",
 		section("- GitHub Stats"),
-		split("Repos", commas(s.repos), "Stars", commas(s.stars)),
+		split("Repos", commas(s.repos), "Contributed", commas(s.contributed)),
+		split("Stars", commas(s.stars), "Forks", commas(s.forks)),
 		split("Commits", commas(s.commits), "Followers", commas(s.followers)),
+		split("Issues", commas(s.issues), "PRs", commas(s.prs)),
+		split("Streak", plural(s.streak, "day"), "Longest", plural(s.longest, "day")),
+		row("Top Languages", strings.Join(s.topLangs, ", ")),
+		row("Lines of Code", fmt.Sprintf("%s ( %s++, %s-- )", commas(s.added-s.deleted), commas(s.added), commas(s.deleted))),
 	}
 
-	block := "```text\n" + sideBySide(asciiLogo(15, 30), info) + "```\n"
+	block := "```" + fence + "\n" + sideBySide(asciiLogo(15, 30), info) + "```\n"
 	if err := replaceBlock(*readme, block); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println("updated", *readme)
 }
 
+// row lays out ". Key: ...... value" so every value ends at rowLen.
+func row(key, val string) string {
+	return ". " + key + ":" + dots(rowLen-2-width(key)-1-width(val)) + val
+}
+
+// split lays out two key/value pairs on one row, with "|" at pipeAt.
+func split(lk, lv, rk, rv string) string {
+	left := ". " + lk + ":" + dots(pipeAt-1-2-width(lk)-1-width(lv)) + lv + " "
+	return left + "| " + rk + ":" + dots(rowLen-pipeAt-2-width(rk)-1-width(rv)) + rv
+}
+
+// section draws a heading followed by a dashed rule out to rowLen.
+func section(title string) string {
+	return title + " " + strings.Repeat("-", max(3, rowLen-width(title)-1))
+}
+
+// dots fills n columns as " ..... " (always at least one dot).
+func dots(n int) string { return " " + strings.Repeat(".", max(1, n-2)) + " " }
+
+func width(s string) int { return utf8.RuneCountInString(s) }
+
 // sideBySide puts the info column to the right of the art, both vertically
 // centred against each other.
 func sideBySide(art, info []string) string {
 	rows := max(len(art), len(info))
-	width := 0
+	w := 0
 	for _, a := range art {
-		width = max(width, len(a))
+		w = max(w, len(a))
 	}
 	var b strings.Builder
 	for r := 0; r < rows; r++ {
@@ -116,7 +120,7 @@ func sideBySide(art, info []string) string {
 		i := at(info, r-(rows-len(info))/2)
 		line := a
 		if i != "" {
-			line = a + strings.Repeat(" ", width+gap-len(a)) + i
+			line = a + strings.Repeat(" ", w+gap-len(a)) + i
 		}
 		b.WriteString(strings.TrimRight(line, " ") + "\n")
 	}
@@ -183,8 +187,13 @@ func inside(x, y float64) bool {
 
 func commas(n int) string {
 	s := fmt.Sprint(n)
+	neg := strings.HasPrefix(s, "-")
+	s = strings.TrimPrefix(s, "-")
 	for i := len(s) - 3; i > 0; i -= 3 {
 		s = s[:i] + "," + s[i:]
+	}
+	if neg {
+		return "-" + s
 	}
 	return s
 }
@@ -207,108 +216,4 @@ func plural(n int, unit string) string {
 		return "1 " + unit
 	}
 	return fmt.Sprintf("%d %ss", n, unit)
-}
-
-// --- GitHub GraphQL ---------------------------------------------------------
-
-type stats struct {
-	created                          time.Time
-	repos, stars, commits, followers int
-}
-
-func fetchStats(login, token string) (stats, error) {
-	var s stats
-	var years []int
-
-	cursor := ""
-	for {
-		var resp struct {
-			User struct {
-				CreatedAt               time.Time
-				Followers               struct{ TotalCount int }
-				ContributionsCollection struct{ ContributionYears []int }
-				Repositories            struct {
-					TotalCount int
-					PageInfo   struct {
-						HasNextPage bool
-						EndCursor   string
-					}
-					Nodes []struct {
-						StargazerCount int
-					}
-				}
-			}
-		}
-		err := graphql(token, `query($login:String!,$after:String){user(login:$login){
-			createdAt followers{totalCount} contributionsCollection{contributionYears}
-			repositories(ownerAffiliations:OWNER,privacy:PUBLIC,first:100,after:$after){
-				totalCount pageInfo{hasNextPage endCursor}
-				nodes{stargazerCount}}}}`,
-			map[string]any{"login": login, "after": nilIfEmpty(cursor)}, &resp)
-		if err != nil {
-			return s, err
-		}
-		u := resp.User
-		s.created, s.followers, s.repos = u.CreatedAt, u.Followers.TotalCount, u.Repositories.TotalCount
-		years = u.ContributionsCollection.ContributionYears
-		for _, r := range u.Repositories.Nodes {
-			s.stars += r.StargazerCount
-		}
-		if !u.Repositories.PageInfo.HasNextPage {
-			break
-		}
-		cursor = u.Repositories.PageInfo.EndCursor
-	}
-
-	// Commits: one contributionsCollection per year, all in a single query.
-	var q strings.Builder
-	q.WriteString(`query($login:String!){user(login:$login){`)
-	for _, y := range years {
-		fmt.Fprintf(&q, `y%d:contributionsCollection(from:"%d-01-01T00:00:00Z",to:"%d-12-31T23:59:59Z"){totalCommitContributions restrictedContributionsCount}`, y, y, y)
-	}
-	q.WriteString(`}}`)
-	var cresp struct {
-		User map[string]struct{ TotalCommitContributions, RestrictedContributionsCount int }
-	}
-	if err := graphql(token, q.String(), map[string]any{"login": login}, &cresp); err != nil {
-		return s, err
-	}
-	for _, c := range cresp.User {
-		s.commits += c.TotalCommitContributions + c.RestrictedContributionsCount
-	}
-
-	return s, nil
-}
-
-func nilIfEmpty(s string) any {
-	if s == "" {
-		return nil
-	}
-	return s
-}
-
-func graphql(token, query string, vars map[string]any, out any) error {
-	body, _ := json.Marshal(map[string]any{"query": query, "variables": vars})
-	req, _ := http.NewRequest("POST", "https://api.github.com/graphql", bytes.NewReader(body))
-	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("github graphql: %s", res.Status)
-	}
-	var env struct {
-		Data   json.RawMessage
-		Errors []struct{ Message string }
-	}
-	if err := json.NewDecoder(res.Body).Decode(&env); err != nil {
-		return err
-	}
-	if len(env.Errors) > 0 {
-		return fmt.Errorf("github graphql: %s", env.Errors[0].Message)
-	}
-	return json.Unmarshal(env.Data, out)
 }
