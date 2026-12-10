@@ -55,7 +55,7 @@ func main() {
 		section(*user + "@github"),
 		row("Name", "Wiguna R"),
 		row("Title", "Software Engineer"),
-		row("OS", "GitHub · Linux"),
+		row("OS", "Linux"),
 		row("Company", "Eukarya Inc"),
 		row("Created", s.created.Format("2006-01-02")),
 		row("Uptime", uptime(s.created, time.Now().UTC())),
@@ -81,7 +81,7 @@ func main() {
 		row("Lines of Code", fmt.Sprintf("%s ( %s++, %s-- )", commas(s.added-s.deleted), commas(s.added), commas(s.deleted))),
 	}
 
-	block := "```" + fence + "\n" + sideBySide(asciiLogo(20, 40), info) + "```\n"
+	block := "```" + fence + "\n" + sideBySide(asciiLogo(23, 46), info) + "```\n"
 	if err := replaceBlock(*readme, block); err != nil {
 		log.Fatal(err)
 	}
