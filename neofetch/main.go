@@ -15,13 +15,37 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 const (
 	startMarker = "<!-- neofetch:start -->"
 	endMarker   = "<!-- neofetch:end -->"
-	gap         = 4 // spaces between the logo and the info column
+	gap         = 3  // spaces between the logo and the info column
+	rowLen      = 56 // width of every info row
+	pipeAt      = 33 // column of the "|" in two-column stat rows
 )
+
+// row lays out ". Key: ...... value" so every value ends at rowLen.
+func row(key, val string) string {
+	return ". " + key + ":" + dots(rowLen-2-len(key)-1-width(val)) + val
+}
+
+// split lays out two key/value pairs on one row, with "|" at pipeAt.
+func split(lk, lv, rk, rv string) string {
+	left := ". " + lk + ":" + dots(pipeAt-1-2-len(lk)-1-width(lv)) + lv + " "
+	return left + "| " + rk + ":" + dots(rowLen-pipeAt-2-len(rk)-1-width(rv)) + rv
+}
+
+// section draws a heading followed by a dashed rule out to rowLen.
+func section(title string) string {
+	return title + " " + strings.Repeat("-", max(3, rowLen-width(title)-1))
+}
+
+// dots fills n columns as " ..... " (always at least one dot).
+func dots(n int) string { return " " + strings.Repeat(".", max(1, n-2)) + " " }
+
+func width(s string) int { return utf8.RuneCountInString(s) }
 
 // logo is the outline of my logo (Logo.svg, 200x200 viewBox). Every segment
 // in the original path is straight, so the polygon is exact.
@@ -50,23 +74,28 @@ func main() {
 
 	title := *user + "@github"
 	info := []string{
-		title,
-		strings.Repeat("-", len(title)),
-		"OS: GitHub · Linux",
-		"Host: wigunarrr.dev",
-		"Kernel: Software Engineer",
-		"Uptime: " + uptime(s.created, time.Now().UTC()),
-		"Shell: go",
-		"Languages: Go, PHP, TypeScript, Java",
-		"Focus: Backend · APIs · Real-time",
-		"",
-		"Repos: " + commas(s.repos),
-		"Stars: " + commas(s.stars),
-		"Commits: " + commas(s.commits),
-		"Followers: " + commas(s.followers),
+		section(title),
+		row("OS", "GitHub · Linux"),
+		row("Uptime", uptime(s.created, time.Now().UTC())),
+		row("Host", "Wiguna R"),
+		row("Kernel", "Software Engineer"),
+		".",
+		row("Languages.Programming", "Go, PHP, TypeScript, Java"),
+		row("Languages.Computer", "SQL, YAML, Markdown"),
+		".",
+		row("Hobbies.Software", "Game Development, Go Development"),
+		row("Hobbies.Hardware", "ESP32, Mechanical Keyboards"),
+		".",
+		section("- Contact"),
+		row("Website", "wigunarrr.dev"),
+		row("GitHub", "github.com/"+*user),
+		".",
+		section("- GitHub Stats"),
+		split("Repos", commas(s.repos), "Stars", commas(s.stars)),
+		split("Commits", commas(s.commits), "Followers", commas(s.followers)),
 	}
 
-	block := "```text\n" + sideBySide(asciiLogo(16, 36), info) + "```\n"
+	block := "```text\n" + sideBySide(asciiLogo(15, 30), info) + "```\n"
 	if err := replaceBlock(*readme, block); err != nil {
 		log.Fatal(err)
 	}

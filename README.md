@@ -6,22 +6,25 @@ zombozo12@github:~$ neofetch
 
 <!-- neofetch:start -->
 ```text
-                            ::::
-                          =@@@@@.      zombozo12@github
-                          :@@@@@-      ----------------
-                          .@@@@@*      OS: GitHub · Linux
-                           %@@@@@      Host: wigunarrr.dev
-                           *@@@@@:     Kernel: Software Engineer
-             -@#******=====*@@@@@+     Uptime: 10 years, 3 months, 15 days
-             .@@@@@@@@@@@@@@@@@@@#     Shell: go
-              @@@@@@@@@@@@@@@@@@@@     Languages: Go, PHP, TypeScript, Java
-              *@@@@@+ ::::::-=====.    Focus: Backend · APIs · Real-time
-              +@@@@@#
-  .:::.       -@@@@@@                  Repos: 29
-  #@@@@@@@@@%*#@@@@@@.                 Stars: 5
- .@@@@@@@@@@@@@@@@@@@:                 Commits: 3,650
- .====******@@@@@@@@@=                 Followers: 16
-                  :::.
+                                zombozo12@github ---------------------------------------
+                                . OS: ................................... GitHub · Linux
+                      .:::.     . Uptime: .................. 10 years, 3 months, 15 days
+                      %@@@#     . Host: ....................................... Wiguna R
+                      *@@@@     . Kernel: ............................ Software Engineer
+                      +@@@@:    .
+                      -@@@@+    . Languages.Programming: ..... Go, PHP, TypeScript, Java
+           .:::.      :@@@@#    . Languages.Computer: .............. SQL, YAML, Markdown
+           +@@@@@@@@@#*@@@@@    .
+           -@@@@@@@@@@@@@@@@:   . Hobbies.Software: ... Game Development, Go Development
+           :@@@@@+=+*****#@@+   . Hobbies.Hardware: ........ ESP32, Mechanical Keyboards
+            @@@@@:              .
+            #@@@@=              - Contact ----------------------------------------------
+ .@@@#*****=#@@@@+              . Website: ............................... wigunarrr.dev
+ -@@@@@@@@@@@@@@@*              . GitHub: ......................... github.com/zombozo12
+ :=+****#@@@@@@@@%              .
+              ::::              - GitHub Stats -----------------------------------------
+                                . Repos: .................... 29 | Stars: ............ 5
+                                . Commits: ............... 3,651 | Followers: ....... 16
 ```
 <!-- neofetch:end -->
 
