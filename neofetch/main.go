@@ -78,7 +78,7 @@ func main() {
 		row("Lines of Code", fmt.Sprintf("%s ( %s++, %s-- )", commas(s.added-s.deleted), commas(s.added), commas(s.deleted))),
 	}
 
-	block := "```" + fence + "\n" + sideBySide(asciiLogo(15, 30), info) + "```\n"
+	block := "```" + fence + "\n" + sideBySide(asciiLogo(20, 40), info) + "```\n"
 	if err := replaceBlock(*readme, block); err != nil {
 		log.Fatal(err)
 	}
