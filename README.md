@@ -1,30 +1,10 @@
 <!-- profile README for github.com/zombozo12 -->
 
 ```console
-zombozo12@github:~$ whoami
+zombozo12@github:~$ neofetch
 ```
 
-```go
-package main
-
-type Engineer struct {
-	Name     string
-	Role     string
-	Focus    []string
-	Website  string
-}
-
-func main() {
-	me := Engineer{
-		Name:    "Wiguna R",
-		Role:    "Software Engineer",
-		Focus:   []string{"Backend services in Go", "APIs & integrations", "Real-time systems"},
-		Website: "https://wigunarrr.dev",
-	}
-
-	me.Status() // currently: building backend services in Go
-}
-```
+<img src="./neofetch.svg" alt="neofetch-style card: zombozo12 logo with GitHub stats" />
 
 ```console
 zombozo12@github:~$ cat stack.txt
