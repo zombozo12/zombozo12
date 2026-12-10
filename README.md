@@ -4,7 +4,26 @@
 zombozo12@github:~$ neofetch
 ```
 
-<img src="./neofetch.svg" alt="neofetch-style card: zombozo12 logo with GitHub stats" />
+<!-- neofetch:start -->
+```text
+                            ::::
+                          =@@@@@.      zombozo12@github
+                          :@@@@@-      ----------------
+                          .@@@@@*      OS: GitHub · Linux
+                           %@@@@@      Host: wigunarrr.dev
+                           *@@@@@:     Kernel: Software Engineer
+             -@#******=====*@@@@@+     Uptime: 10 years, 3 months, 15 days
+             .@@@@@@@@@@@@@@@@@@@#     Shell: go
+              @@@@@@@@@@@@@@@@@@@@     Languages: Go, PHP, TypeScript, Java
+              *@@@@@+ ::::::-=====.    Focus: Backend · APIs · Real-time
+              +@@@@@#
+  .:::.       -@@@@@@                  Repos: 29
+  #@@@@@@@@@%*#@@@@@@.                 Stars: 5
+ .@@@@@@@@@@@@@@@@@@@:                 Commits: 3,649
+ .====******@@@@@@@@@=                 Followers: 16
+                  :::.
+```
+<!-- neofetch:end -->
 
 ```console
 zombozo12@github:~$ cat stack.txt

@@ -22,14 +22,14 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Generate neofetch card
-        run: go run ./neofetch -user "${{ github.repository_owner }}" -o neofetch.svg
+      - name: Update neofetch block
+        run: go run ./neofetch -user "${{ github.repository_owner }}" -readme README.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit neofetch card
+      - name: Commit neofetch block
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add neofetch.svg
-          git diff --cached --quiet || git commit -m "chore: update neofetch card"
+          git add README.md
+          git diff --cached --quiet || git commit -m "chore: update neofetch block"
           git push

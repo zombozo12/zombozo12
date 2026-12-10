@@ -1,7 +1,8 @@
-// Command neofetch draws a neofetch-style card of a GitHub profile as an SVG:
-// an ASCII rendering of my logo on the left and live GitHub numbers on the right.
+// Command neofetch writes a neofetch-style block into the profile README:
+// an ASCII rendering of my logo on the left and live GitHub numbers on the
+// right, as plain text between the neofetch:start/end markers.
 //
-//	GITHUB_TOKEN=... go run ./neofetch -user zombozo12 -o neofetch.svg
+//	GITHUB_TOKEN=... go run ./neofetch -user zombozo12 -readme README.md
 package main
 
 import (
@@ -9,7 +10,6 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"html"
 	"log"
 	"net/http"
 	"os"
@@ -17,19 +17,11 @@ import (
 	"time"
 )
 
-// Tokyo Night palette, to match the other cards on the profile.
 const (
-	colBg      = "#1a1b27"
-	colBorder  = "#2a2e42"
-	colFg      = "#a9b1d6"
-	colLogo    = "#c0caf5"
-	colTitle   = "#7aa2f7"
-	colKey     = "#bb9af7"
-	colValue   = "#9ece6a"
-	colComment = "#565f89"
+	startMarker = "<!-- neofetch:start -->"
+	endMarker   = "<!-- neofetch:end -->"
+	gap         = 4 // spaces between the logo and the info column
 )
-
-var palette = []string{"#f7768e", "#ff9e64", "#e0af68", "#9ece6a", "#73daca", "#7dcfff", "#7aa2f7", "#bb9af7"}
 
 // logo is the outline of my logo (Logo.svg, 200x200 viewBox). Every segment
 // in the original path is straight, so the polygon is exact.
@@ -43,7 +35,7 @@ const ramp = " .:-=+*#%@"
 
 func main() {
 	user := flag.String("user", "zombozo12", "GitHub login")
-	out := flag.String("o", "neofetch.svg", "output SVG path")
+	readme := flag.String("readme", "README.md", "README to update")
 	flag.Parse()
 
 	token := os.Getenv("GITHUB_TOKEN")
@@ -56,34 +48,72 @@ func main() {
 		log.Fatal(err)
 	}
 
-	info := []line{
-		{title: *user + "@github"},
-		{plain: strings.Repeat("-", len(*user)+7)},
-		{key: "OS", val: "GitHub · Linux"},
-		{key: "Host", val: "wigunarrr.dev"},
-		{key: "Kernel", val: "Software Engineer"},
-		{key: "Uptime", val: uptime(s.created, time.Now())},
-		{key: "Shell", val: "go"},
-		{key: "Languages", val: "Go, PHP, TypeScript, Java"},
-		{key: "Focus", val: "Backend · APIs · Real-time"},
-		{},
-		{key: "Repos", val: commas(s.repos)},
-		{key: "Stars", val: commas(s.stars)},
-		{key: "Commits", val: commas(s.commits)},
-		{key: "Followers", val: commas(s.followers)},
-		{},
-		{colors: true},
+	title := *user + "@github"
+	info := []string{
+		title,
+		strings.Repeat("-", len(title)),
+		"OS: GitHub · Linux",
+		"Host: wigunarrr.dev",
+		"Kernel: Software Engineer",
+		"Uptime: " + uptime(s.created, time.Now().UTC()),
+		"Shell: go",
+		"Languages: Go, PHP, TypeScript, Java",
+		"Focus: Backend · APIs · Real-time",
+		"",
+		"Repos: " + commas(s.repos),
+		"Stars: " + commas(s.stars),
+		"Commits: " + commas(s.commits),
+		"Followers: " + commas(s.followers),
 	}
 
-	if err := os.WriteFile(*out, render(asciiLogo(18, 36), info), 0o644); err != nil {
+	block := "```text\n" + sideBySide(asciiLogo(16, 36), info) + "```\n"
+	if err := replaceBlock(*readme, block); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println("wrote", *out)
+	fmt.Println("updated", *readme)
 }
 
-type line struct {
-	title, plain, key, val string
-	colors                 bool
+// sideBySide puts the info column to the right of the art, both vertically
+// centred against each other.
+func sideBySide(art, info []string) string {
+	rows := max(len(art), len(info))
+	width := 0
+	for _, a := range art {
+		width = max(width, len(a))
+	}
+	var b strings.Builder
+	for r := 0; r < rows; r++ {
+		a := at(art, r-(rows-len(art))/2)
+		i := at(info, r-(rows-len(info))/2)
+		line := a
+		if i != "" {
+			line = a + strings.Repeat(" ", width+gap-len(a)) + i
+		}
+		b.WriteString(strings.TrimRight(line, " ") + "\n")
+	}
+	return b.String()
+}
+
+func at(lines []string, i int) string {
+	if i < 0 || i >= len(lines) {
+		return ""
+	}
+	return lines[i]
+}
+
+// replaceBlock swaps whatever sits between the markers in the README.
+func replaceBlock(path, block string) error {
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	text := string(src)
+	start, end := strings.Index(text, startMarker), strings.Index(text, endMarker)
+	if start < 0 || end < start {
+		return fmt.Errorf("%s: missing %s / %s markers", path, startMarker, endMarker)
+	}
+	text = text[:start+len(startMarker)] + "\n" + block + text[end:]
+	return os.WriteFile(path, []byte(text), 0o644)
 }
 
 // asciiLogo rasterises the logo polygon into rows×cols characters, sampling
@@ -121,53 +151,6 @@ func inside(x, y float64) bool {
 	}
 	return in
 }
-
-func render(art []string, info []line) []byte {
-	const (
-		fontSize = 14
-		lineH    = 20
-		charW    = 8.4 // monospace advance at 14px
-		padX     = 28
-		padY     = 34
-	)
-	infoX := padX + 40*charW
-	rows := max(len(art), len(info))
-	width := int(infoX+40*charW) + padX
-	height := padY*2 + (rows-1)*lineH
-
-	var b bytes.Buffer
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="%d" height="%d" viewBox="0 0 %d %d" font-family="'JetBrains Mono','Fira Code',Consolas,Menlo,monospace" font-size="%d">`+"\n", width, height, width, height, fontSize)
-	fmt.Fprintf(&b, `<rect x="0.5" y="0.5" width="%d" height="%d" rx="10" fill="%s" stroke="%s"/>`+"\n", width-1, height-1, colBg, colBorder)
-	b.WriteString(`<style>text{white-space:pre}</style>` + "\n")
-
-	artTop := padY + (rows-len(art))*lineH/2
-	for i, s := range art {
-		fmt.Fprintf(&b, `<text x="%d" y="%d" fill="%s">%s</text>`+"\n", padX, artTop+i*lineH, colLogo, strings.ReplaceAll(esc(s), " ", "\u00a0"))
-	}
-
-	infoTop := padY + (rows-len(info))*lineH/2
-	for i, l := range info {
-		y := infoTop + i*lineH
-		switch {
-		case l.title != "":
-			fmt.Fprintf(&b, `<text x="%.1f" y="%d" fill="%s" font-weight="bold">%s</text>`+"\n", infoX, y, colTitle, esc(l.title))
-		case l.plain != "":
-			fmt.Fprintf(&b, `<text x="%.1f" y="%d" fill="%s">%s</text>`+"\n", infoX, y, colComment, esc(l.plain))
-		case l.key != "":
-			fmt.Fprintf(&b, `<text x="%.1f" y="%d" fill="%s"><tspan fill="%s" font-weight="bold">%s</tspan>: <tspan fill="%s">%s</tspan></text>`+"\n",
-				infoX, y, colFg, colKey, esc(l.key), colValue, esc(l.val))
-		case l.colors:
-			for k, c := range palette {
-				fmt.Fprintf(&b, `<rect x="%.1f" y="%d" width="%.1f" height="%d" fill="%s"/>`+"\n",
-					infoX+float64(k)*3*charW, y-fontSize+2, 3*charW, lineH-2, c)
-			}
-		}
-	}
-	b.WriteString("</svg>\n")
-	return b.Bytes()
-}
-
-func esc(s string) string { return html.EscapeString(s) }
 
 func commas(n int) string {
 	s := fmt.Sprint(n)
