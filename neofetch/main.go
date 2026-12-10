@@ -20,7 +20,7 @@ const (
 	startMarker = "<!-- neofetch:start -->"
 	endMarker   = "<!-- neofetch:end -->"
 	fence       = "scala" // picked for how GitHub colours it, not for meaning
-	gap         = 3       // spaces between the logo and the info column
+	gap         = 8       // spaces between the logo and the info column
 	rowLen      = 56      // width of every info row
 	pipeAt      = 30      // column of the "|" in two-column stat rows
 )
