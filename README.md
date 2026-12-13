@@ -8,7 +8,7 @@
                                  .****#@@           . OS: ............................................ Linux
                                  .@@@@@@@:          . Company: ................................. Eukarya Inc
                                   @@@@@@@-          . Created: .................................. 2016-08-25
-                                  *@@@@@@*          . Uptime: .................. 10 years, 3 months, 17 days
+                                  *@@@@@@*          . Uptime: .................. 10 years, 3 months, 18 days
                                   +@@@@@@%          .
                                   -@@@@@@@.         . Languages.Programming: ..... Go, PHP, TypeScript, Java
                                   :@@@@@@@-         . Languages.Scripting: .................... Bash, Python
@@ -26,7 +26,7 @@
   +@@@@@@@@@@@@@@@@@@@@@@@@:                        . Stars: .................. 5 | Forks: ............... 3
   +*#@@@@@@@@@@@@@@@@@@@@@@=                        . Commits: ............ 3,699 | Followers: .......... 16
           :::::-====+****#@+                        . Issues: ................ 35 | PRs: ............... 238
-                                                    . Streak: ............ 6 days | Longest: ........ 8 days
+                                                    . Streak: ............ 0 days | Longest: ........ 8 days
                                                     . Top Languages: ....... Go, PHP, JavaScript, TypeScript
                                                     . Lines of Code: ... 1,199,420 ( 1,230,479++, 31,059-- )
 ```
