@@ -8,7 +8,7 @@
                                  .****#@@           . OS: ............................................ Linux
                                  .@@@@@@@:          . Company: ................................. Eukarya Inc
                                   @@@@@@@-          . Created: .................................. 2016-08-25
-                                  *@@@@@@*          . Uptime: .................. 10 years, 3 months, 25 days
+                                  *@@@@@@*          . Uptime: .................. 10 years, 3 months, 26 days
                                   +@@@@@@%          .
                                   -@@@@@@@.         . Languages.Programming: ..... Go, PHP, TypeScript, Java
                                   :@@@@@@@-         . Languages.Scripting: .................... Bash, Python
